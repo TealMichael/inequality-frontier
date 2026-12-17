@@ -121,11 +121,11 @@ function math(){
 let q=s.Q[s.q],t=s.q%3,k=s.k,eq=q.v+' '+symbols[q.o]+' '+fmt(q.n),opts=t==1?yes:t==0?[q.opts,symbols,null,yes][k]:[null,circles,dirs,yes][k]
 let prompt=t==0?['Which letter represents the unknown number or amount?','Which inequality symbol should you use?','Enter the number from the sentence, including its sign.','If '+q.v+' = '+fmt(q.n)+', is your inequality true?'][k]:t==1?'If '+q.v+' = '+fmt(q.values[k])+', is this inequality true?':['Tap the endpoint number on the number line.','Should the circle be open or closed?','Which way should the arrow point?','Is '+fmt(q.test)+' a solution shown by your graph?'][k]
 let progress=k+Number(s.done)
-return `<section class=panel><div class=row><small>${t+1}/3 • ${skills[t]} inequalities</small><span>Check ${k+1} of 4</span></div>${bar(progress,4)}
+return `<section class=panel><div class=row><small>${t+1}/3 • ${skills[t]} inequalities</small><span>Check ${k+1} of 4</span></div>${bar(progress,4)}<p class="sub">Mission upgrade points: <b>${score()-sum(s.ratings)}/12</b> · Each correct first try earns 1 point.</p>
 ${!t?`<h3>${q.statement}</h3><span class=sub>Write the inequality with the variable on the left.</span><div class=math>${progress?q.v:'□'} ${progress>1?symbols[q.o]:'□'} ${progress>2?fmt(q.n):'□'}</div>`:`<div class=math>${eq}</div>`}
 ${t==2?graph(q):t==1?'<div class=actions>'+q.values.map((x,i)=>`<span class="tile ${i==k?'on':''}">${fmt(x)} ${i<progress?'· '+q.a[i]:''}</span>`).join('')+'</div>':''}
 <h3>${prompt}</h3>
-${s.done?'<b>✓ '+fmt(q.a[k])+' · '+(s.miss?'Corrected':'First try +1')+'</b>':`<div class=actions>${opts?opts.map((x,i)=>btn(x,'pick(this.textContent)',(selected===x?'on ':'')+(!t&&k==1?'math':''))).join(''):!t?`<input id=num aria-label="Number from the sentence" style="width:145px;font-size:22px" inputmode=decimal placeholder="Value" onkeydown="if(event.key==='Enter'){event.preventDefault();check()}"><button onclick="let n=$('num');n.value=n.value.startsWith('-')?n.value.slice(1):'-'+n.value;n.focus()">+/−</button>`:''}</div>
+${s.done?`<div class=rule role=status><b>✓ ${s.miss?'Nice correction!':'Correct! +1 upgrade point'}</b><br>${s.miss?'You fixed your answer. Keep going! Points are earned on first tries.':'Your answer is correct. Spend your point in the ship hangar after this math round.'}</div>`:`<div class=actions>${opts?opts.map((x,i)=>btn(x,'pick(this.textContent)',(selected===x?'on ':'')+(!t&&k==1?'math':''))).join(''):!t?`<input id=num aria-label="Number from the sentence" style="width:145px;font-size:22px" inputmode=decimal placeholder="Value" onkeydown="if(event.key==='Enter'){event.preventDefault();check()}"><button onclick="let n=$('num');n.value=n.value.startsWith('-')?n.value.slice(1):'-'+n.value;n.focus()">+/−</button>`:''}</div>
 <div role=status class=warn>${notice|| (s.miss&&selected===null?hint(q,t,k):'')}</div>`}
 <div class=actions>${s.done?btn(k<3?'Next check →':t==2?'Enter hangar →':'Next question →','advance()','go'):btn('Check answer','check()','go')}</div></section>`}
 function hint(q,t,k){
@@ -166,9 +166,10 @@ function perks(i){
  return '<div class=perk>'+[0,1,2].map(j=>j<t||j==t?`<div class="${j<t?'live':'sub'}">${j<t?'✓':'At '+(50+milestones[j])} ${a[j*2]}<br>${a[2*j+1]}</div>`:'').join('')+'</div>'
 }
 function hangar(){
- let left=score()-sum(s.ratings)
- return `<section class="panel hangar"><div class=row><div><small>Ship hangar / ${ships[s.ship]}</small><h2>${left} points left</h2>Route 3 needs ${gateText(gates({fuel:100,hull:100},0)[2])},<br>then ${gateText(gates({fuel:100,hull:100},1)[2])}.</div><div class=preview>${scene(false,true)}</div></div>
- <div class="grid systems">${systems.map((x,i)=>`<div class=tile style="--accent:${tints[i]}"><div class=row>${x} <strong>${rating(i)}</strong></div><div class=sub>${['Speed & handling','Hull protection','Signal detection','Fuel efficiency'][i]}</div>
+ let left=score()-sum(s.ratings),focus=sector().focus
+ return `<section class="panel hangar"><div class=row><div><small>Ship hangar / ${ships[s.ship]}</small><h2>${left} points left</h2>Spend your math points to upgrade your ship.</div><div class=preview>${scene(false,true)}</div></div>
+ <div class=rule><b>Mission tip · ${mission()[0]}</b><br>${systems[focus[0]]} boosts rewards during ${sector().action[0].toLowerCase()}; ${systems[focus[1]]} boosts rewards during ${sector().action[1].toLowerCase()}. Other systems still help with fuel, damage or discoveries.<br>Route 3 requirements: ${gateText(gates({fuel:100,hull:100},0)[2])} for the first decision; ${gateText(gates({fuel:100,hull:100},1)[2])} for the second.</div>
+ <div class="grid systems">${systems.map((x,i)=>`<div class=tile style="--accent:${tints[i]}"><div class=row>${x} <strong>${rating(i)}</strong></div><div class=sub>${['Saves fuel and reduces some damage','Reduces hull damage','Helps discover more resources and reduces some damage','Reduces fuel use'][i]}</div>${focus.includes(i)?'<div class=good><strong style="font-size:13px">★ Mission focus · extra XP</strong></div>':''}
  <div class=actions>${btn('−','allocate('+i+',-1)','',s.ratings[i]==s.base[i])}${btn('+','allocate('+i+',1)','',!left)}</div>${perks(i)}</div>`).join('')}</div>
  <div class=row><div>${btn('Auto-balance','auto()','',!left)} ${btn('Launch →','launch()','go',!!left)}</div><span class=sub>Fuel and hull refill to 100 each mission.</span></div></section>`
 }
@@ -226,14 +227,19 @@ function recommend(){
  }
  return routes().filter(x=>x.ok).sort((a,b)=>value(b)-value(a))[0].z
 }
+function routeRequirement(x){
+ if(!x.gate)return '<span>Ship requirement · None</span><span class=good>✓ Open to every ship</span>'
+ let [name,value,o,n]=x.gate,met=holds(value,o,n)
+ return `<span>Ship requirement · ${gateText(x.gate)}</span><span>Your ${name.toLowerCase()} · ${fmt(value)}</span><span class="${met?'good':'warn'}">${met?'✓ Requirement met':'✗ Requirement not met'}</span>${met&&!x.ok?'<span class=warn>Not enough fuel or hull remaining</span>':''}`
+}
 function route(){
  let r=s.run,j=r.events.length,c=sector(),opts=routes(),best=r.help?recommend():-1,g=opts[1].gate
- let forecast=j?'':('Next leg · '+c.paths[1][1]+' needs '+gateText(gates(r,1)[1])+'.')
+ let forecast=j?'':('Next decision · '+c.paths[1][1]+' needs '+gateText(gates(r,1)[1])+'.')
  return `<div class="row brief"><div><small>${mission()[0]} / Decision ${j+1} of 2</small><h2>${c.action[j]}</h2></div>${btn(r.help?'Hide guidance':'Suggest a route','s.run.help=!s.run.help;render()')}</div>
  ${scene()}<div class=tele><b>Fuel ${r.fuel}　Hull ${r.hull}</b><span>${systems.map((x,i)=>x+' '+rating(i)).join('　')}</span></div>
  <div class=rule>${j?'<b>'+r.events[0].units+' '+c.unit+' secured.</b> ':''}${c.rule} ${g[0].includes(' ')?'<b>'+g[0]+' '+g[1]+'.</b>':''}</div>
- <div class="grid choices">${opts.map(x=>btn(`<small class="${!r.help||x.ok?'':'warn'}">${!r.help?'Route 0'+(x.z+1):!x.ok?'Locked':x.z==best?'★ Suggested':'Available'}</small><br>${x.name}<span>Gate · ${x.req}</span><span>Cost · ${x.cost} fuel</span><span>Damage · ${x.damage} hull</span><b>${x.units} ${c.unit} · +${x.xp} XP</b>`,'choose('+x.z+')','route',r.help&&!x.ok)).join('')}</div>
- <div role=status class=${notice?'warn':'sub'}>${notice||forecast||'Gates only check eligibility. Each 6 combined fuel and hull left earn 1 XP.'}</div>`
+ <div class="grid choices">${opts.map(x=>btn(`<small class="${!r.help||x.ok?'':'warn'}">${!r.help?'Route 0'+(x.z+1):!x.ok?'Locked':x.z==best?'★ Suggested':'Available'}</small><br>${x.name}${routeRequirement(x)}<span>Cost · ${x.cost} fuel</span><span>Damage · ${x.damage} hull</span><b>${x.units} ${c.unit} · +${x.xp} XP</b>`,'choose('+x.z+')','route',r.help&&!x.ok)).join('')}</div>
+ <div role=status class=${notice?'warn':'sub'}>${notice||forecast||'Ship requirements tell you which routes you can take. Fuel costs and hull damage are separate. Every 6 combined fuel and hull left earn 1 XP.'}</div>`
 }
 function choose(i){
  if(s.page!='route')return

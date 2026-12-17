@@ -1,0 +1,389 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Inequality Frontier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#202044,transparent 65%),#070d20;color:#f4f6ff;font:17px/1.45 system-ui,sans-serif;min-height:100vh}main{max-width:980px;margin:auto;padding:16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px;font-weight:850;letter-spacing:1px}small,.tag{font:bold 13px/1.6 ui-monospace,monospace;letter-spacing:1px;color:#77f3df;text-transform:uppercase}
+button,input{font:inherit;color:inherit;background:#1a2949;border:1px solid #475981;border-radius:12px;min-height:48px;padding:10px 16px;font-weight:650;cursor:pointer;touch-action:manipulation}button:enabled:hover,button:focus-visible,.on{background:#23445c;border-color:#74ffea;box-shadow:inset 0 0 0 1px #74ffea}
+button.go{background:#75f5dc;color:#071729;border:0}button.go:enabled:hover{background:#baffef}button:disabled{opacity:.55;cursor:auto}
+h1,h2,h3,p{margin:8px 0 14px}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-2px;line-height:1.04;font-weight:950}h2{font-size:clamp(24px,4vw,34px);line-height:1.2}p,.sub{color:#becce5}b,.good{color:#7af6dd}.warn{color:#ffcb87}
+.panel{background:linear-gradient(120deg,#131f3aee,#121832ef);border:1px solid #31446a;border-radius:20px;padding:clamp(14px,3vw,26px);margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:10px;margin:14px 0}.tile{background:#0c162e;border:1px solid #344666;padding:14px;border-radius:15px}.tile strong{display:block;font-size:24px}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.actions button{min-width:65px}.math{font-size:28px;font-weight:bold;letter-spacing:1px}.hero{position:relative;border-radius:21px;overflow:hidden;border:1px solid #48527d;background:#080e23}.hero svg{display:block;width:100%}.intro{position:absolute;left:5%;top:15%;text-shadow:0 3px 15px #05091e}.intro h1{font-style:italic;text-transform:uppercase}.map{display:flex;justify-content:space-around;align-items:center;background:linear-gradient(#495575,#495575) center/88% 2px no-repeat;margin:22px 0}.orb{display:grid;place-items:center;background:radial-gradient(circle at 25% 20%,var(--c),#10152a 85%);border-radius:50%;width:clamp(32px,7vw,58px);aspect-ratio:1;font-weight:900;text-shadow:0 2px 4px black}.active{outline:2px solid #85ffed;outline-offset:5px}
+.line{overflow:auto}.axis{min-width:486px;position:relative;display:grid;grid-template-columns:repeat(9,1fr);height:103px;background:linear-gradient(#a5b7dd,#a5b7dd) center 39px/100% 3px no-repeat}
+.axis button{z-index:1;background:transparent;border:0;padding:48px 0 0;font-size:16px;position:relative}.axis button:disabled{opacity:1;color:white}.axis button:before{content:'';position:absolute;left:calc(50% - 1px);top:32px;width:2px;height:17px;background:white}
+.dot{position:absolute;top:29px;width:23px;height:23px;border:4px solid #7affdf;border-radius:50%;transform:translateX(-50%);z-index:2;pointer-events:none;background:#101b33}.ray{position:absolute;top:37px;height:7px;background:#7affdf}.ray:after{content:'';position:absolute;right:-1px;top:-7px;border-left:16px solid #7affdf;border-top:10px solid transparent;border-bottom:10px solid transparent}
+footer{font-size:13px;color:#a8bbda;margin-top:16px}footer button,header button{font-size:14px;min-height:44px}.route{text-align:left;line-height:1.6;font-size:16px}.route:disabled{opacity:.76;background:#11192d}.route span{display:block;font-weight:400}.bar{height:6px;background:#30405f;margin:12px 0;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#76f6dc}
+@media(max-width:620px){main{padding:10px}.intro{position:static;padding:15px}.grid{grid-template-columns:1fr}.hero svg{min-height:120px}header{font-size:14px}.route{padding:10px}.math{font-size:24px}}
+body{-webkit-text-size-adjust:100%}
+button{-webkit-appearance:none}
+small{letter-spacing:.8px}
+.hero svg{height:auto}
+.brief h2{font-size:26px;margin:0 0 8px}
+.tele,.rule{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:9px 0;font-size:16px}
+.rule{display:block;background:#142640;border-left:3px solid #79bcff;padding:9px 13px;border-radius:0 10px 10px 0;color:#e0edff}
+.systems .tile{border-top:3px solid var(--accent);padding:11px}
+.systems strong,.live{color:var(--accent)}
+.perk,.hangar .sub{font-size:14px;line-height:1.32}
+.perk>div{padding:6px 0;border-top:1px solid #293855}
+.systems .actions{flex-wrap:nowrap;margin:9px 0}
+.systems .actions button{flex:1;min-width:46px;font-size:21px;padding:5px}
+.preview{width:38%;min-width:208px}
+.preview svg{min-height:0}
+.logline,details{border-top:1px solid #354669;padding:12px 0}
+summary{cursor:pointer;padding:10px;color:#84f4e1}
+.journal{background:radial-gradient(ellipse at top right,#31355d,transparent 66%),#111b33;border-top:3px solid #78f3de}
+.journal h2{margin-top:22px}
+.journal .rule{margin-bottom:15px}
+.choices{margin:10px 0}
+.route{line-height:1.45;padding:10px 12px}
+@media(min-width:650px){.systems{grid-template-columns:repeat(4,minmax(0,1fr))}.choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:621px) and (max-width:820px){.hangar{padding:14px}.grid{gap:7px}.systems .tile{font-size:16px}.tele{font-size:15px}.route{font-size:15px}}
+@media(max-height:820px) and (min-width:800px){main{padding-top:9px}header{margin-bottom:8px}.brief h2{font-size:23px}.hero:has(#fx){max-width:760px;margin:auto}.choices{margin:8px 0}.tele,.rule{font-size:15px}.route{padding:8px 12px}.panel{padding:16px}}
+@media(max-width:649px){.systems{grid-template-columns:repeat(2,minmax(0,1fr))}.preview{width:100%}.preview svg{max-height:125px}.choices{grid-template-columns:1fr}.route span{display:inline-block;margin-right:9px}.route b{display:block}.line{padding-bottom:5px}}
+</style>
+<main id="app"></main><script>
+'use strict'
+const $=id=>document.getElementById(id),key='inequality-frontier-v1.1',systems=['Engines','Shields','Sensors','Energy'],skills=['Write','Test','Graph'],colors=['#60f4e1','#ff9873','#cea1ff'],ships=['Kestrel','Comet','Specter']
+const missions=[
+['Launch Day','Reach orbit and run a systems check.','#499aff','High thrust ascent','Map the satellite belt',0,2],
+['Asteroid Alley','Cross the debris field and recover minerals.','#e18a53','Cut through the rocks','Survey a mineral vein',1,2],
+['Lunar Rescue','Bring emergency supplies to the lunar colony.','#a6b5d9','Sprint to the outpost','Carry extra supplies',0,3],
+['Solar Storm','Guide a probe through a solar flare.','#ff6236','Shield the probe','Sample a plasma plume',1,3],
+['Frozen Frontier','Chart the ice cap and sample its surface.','#5ce3ff','Scan a buried lake','Enter an ice canyon',2,0],
+['Into the Nebula','Trace a beacon through the violet clouds.','#bd68ff','Follow a faint echo','Explore a distant cloud',2,3],
+['The Final Frontier','Chart a new star system and plant a beacon.','#ff75af','Cross the gravity well','Scout the inner rings',3,1]]
+const symbols=['<','>','≤','≥'],yes=['Yes','No'],circles=['Open','Closed'],dirs=['← Left','Right →']
+function holds(x,o,n){return [x<n,x>n,x<=n,x>=n][o]}
+function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const words=[['less than','below','fewer than'],['greater than','more than','above'],['at most','no more than','a maximum of'],['at least','no less than','a minimum of']]
+function fmt(x){return String(x).replace('-','−')}
+const one=a=>a[Math.floor(Math.random()*a.length)]
+function graphScale(n,test){
+ // Integer hundredths keep tenths and quarters exact on both sides of zero.
+ let a=Math.round(100*n),b=Math.round(100*test)
+ let d=[10,20,25,50,100,200,500,1000,2000,2500,5000].find(x=>a%x===0&&b%x===0&&Math.max(Math.abs(a),Math.abs(b))<=4*x&&Math.abs(a)<=3*x)
+ if(!d)throw Error('Unsupported graph range')
+ return d/100
+}
+const contexts=[
+ [['f','fuel amount','The tank must contain @ units of fuel.'],['c','cargo mass','The cargo mass must be @ kg.'],['s','speed','The launch speed must be @ km/h.']],
+ [['t','temperature','The cabin temperature must be @ °C.'],['h','height','Height relative to the dock must be @ meters.'],['v','vertical speed','The vertical speed must be @ m/s.']],
+ [['x','number','A number is @.'],['y','coordinate','The landing coordinate must be @.'],['t','temperature','The ice sample temperature must be @ °C.']],
+ [['p','passengers','The shuttle must carry @ passengers.'],['b','batteries','The rover needs @ batteries.'],['r','robots','The crew must send @ robots.']],
+ [['l','length','The tow cable length must be @ meters.'],['m','mass','The sample mass must be @ grams.'],['d','distance','The distance between ships must be @ km.']],
+ [['t','temperature','The coolant temperature must be @ °C.'],['y','coordinate','The vertical coordinate must be @.'],['h','height','Height relative to the ice surface must be @ meters.']],
+ [['x','number','A number is @.'],['n','number','A number is @.']]
+]
+function generate(){
+ let Q=[],seq=skills.map(()=>shuffle([0,1,2,3,...shuffle([0,1,2,3]).slice(0,3)]))
+ let order=shuffle([0,1,2,3,4,5,6]),testOrder=shuffle([0,1,2,3,4,5,6])
+ let steps=shuffle([10,25,50,100,200,500,1000]),factors=shuffle([-3,-2,-1,0,1,2,3]),sides=shuffle([-1,1,0,1,-1,0,one([-1,1])])
+ const pools=[[25,40,45,65,100,250],[-4,-12,-17,-30,-65],[0],[6,9,12,16,25,32],[1.25,2.5,3.75,6.8,14.5,35.5],[-.5,-1.25,-2.5,-3.75,-6.2,-12.5],[.25,-.75,4.6,-5,15,80]]
+ for(let m=0;m<7;m++){
+  let id=order[m],o=seq[0][m],n=one(pools[id]),w=one(words[o])
+  if(w=='fewer than'&&id!=3)w='less than'
+  let [v,name,statement]=one(contexts[id])
+  let wrong=shuffle(['f · fuel amount','s · speed','p · passengers','b · batteries','t · temperature','r · robots','l · length','y · coordinate','d · distance','c · cargo mass'].filter(x=>!x.startsWith(v)&&!(name=='mass'&&x.startsWith('c'))&&!(v=='v'&&x.startsWith('s'))&&!(name=='height'&&x.startsWith('y')))).slice(0,2)
+  let label=v+' · '+name,opts=shuffle([label,...wrong])
+  Q.push({v,n,o,statement:statement.replace('@',w+' '+fmt(n)),opts,a:[label,symbols[o],n,yes[+!holds(n,o,n)]]})
+  o=seq[1][m];n=one(pools[testOrder[m]])
+  let gap=one(n%1?[10,25,50,100]:[50,100,200,500,1000])
+  let values=shuffle([0,-one([1,2]),one([1,2]),one([-4,-3,3,4])].map(k=>(Math.round(n*100)+k*gap)/100))
+  Q.push({v:one(['s','x','p','a','b']),n,o,values,a:values.map(x=>yes[+!holds(x,o,n)])})
+  o=seq[2][m];n=factors[m]*steps[m]/100
+  let test=(factors[m]+sides[m]*one([1,2,3].filter(k=>Math.abs(factors[m]+sides[m]*k)<=4)))*steps[m]/100
+  Q.push({v:one(['t','y','k','g','r']),o,n,test,d:graphScale(n,test),a:[n,circles[+(o>=2)],dirs[o%2],yes[+!holds(test,o,n)]]})
+ }
+ return Q
+}
+
+function fresh(){return {page:'start',m:0,q:0,k:0,miss:0,done:false,points:[0,0,0],ratings:[0,0,0,0],logs:[],ship:0,Q:generate(),xp:0}}
+let s=fresh(),local=true,frame,selected=null,notice='',view=false,reset=false
+try{let data=JSON.parse(localStorage.getItem(key));if(data?.Q?.length===21)s=data}catch{local=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{local=false}}
+const sum=a=>a.reduce((a,b)=>a+b,0),score=()=>sum(s.points),mission=()=>missions[s.m],btn=(label,action,c='',disabled=false)=>`<button class="${c}" onclick="${action}" ${disabled?'disabled':''}>${label}</button>`,bar=(n,total)=>`<div class=bar><i style="width:${100*n/total}%"></i></div>`
+function go(page){s.page=page;selected=null;notice='';view=reset=false;render();window.scrollTo(0,0)}
+function rating(i){return 50+s.ratings[i]}
+function stats(){return '<div class=grid>'+systems.map((x,i)=>`<div class=tile>${x}<strong>${rating(i)}</strong>${bar(rating(i),134)}</div>`).join('')+'</div>'}
+function dashboard(){
+let end=s.logs.length===7,count=s.q*4+s.k+(s.done||s.miss?1:0)
+let rank=['Space Cadet','Navigator','Star Explorer','Galactic Commander','Legendary Explorer'][[395,555,755,950].filter(n=>s.xp>=n).length]
+return `<section class=panel><small>${end?'Expedition complete • '+ships[s.ship]:'Galactic map • '+(7-s.logs.length)+' missions left'}</small><h2>${end?'✦ '+rank:mission()[0]}</h2>
+<div class=map>${missions.map((m,i)=>`<div title="${m[0]}" class="orb ${!end&&i==s.m?'active':''}" style="--c:${m[2]}">${i<s.logs.length?'✓':i+1}</div>`).join('')}</div>
+${end?'':`<p>${mission()[1]} ${sector().rule}</p>${btn(view?'Resume':'Start mission '+(s.m+1),view?'view=false;render()':"go('math')",'go')}`}
+${stats()}<h3>${s.xp} exploration points</h3><b>${end?(score()==84?'Perfect precision':score()>=67?'Accuracy ace':'All 84 checkpoints completed')+' • ':''}${score()}/${count} first tries ${count?'('+Math.round(score()*100/count)+'%)':''}</b><p>${skills.map((x,i)=>x+' '+s.points[i]+'/28').join('　')}</p>
+${missions.map((m,i)=>s.logs[i]?`<details><summary>${i+1}. ${m[0]} · ${s.logs[i].xp} XP · ${s.logs[i].math}/12</summary>${logBody(s.logs[i],i)}</details>`:`<div class="row logline">${i+1}. ${m[0]} <b>${i==s.m?'Current':'Upcoming'}</b></div>`).join('')}</section>`}
+function graph(q){
+let k=s.k+Number(s.done),ep=k?q.n:selected,at=50+100*Math.round(ep/q.d)/9,closed=k>1?q.o>=2:s.k==1&&selected=='Closed',dir=k>2?q.o%2:s.k==2&&selected!=null?dirs.indexOf(selected):-1
+return `<div class=line><div class=axis>${Array.from({length:9},(_,i)=>{let x=Math.round((i-4)*q.d*100)/100;return btn(fmt(x),'pick('+x+')','',k>0)}).join('')}
+${dir<0?'':`<div class=ray style="left:${dir?at:0}%;width:${dir?100-at:at}%;transform:scaleX(${dir?1:-1})"></div>`}
+${ep==null?'':`<div class=dot style="${k==0||k==1&&selected==null?'border-radius:4px;transform:translateX(-50%) rotate(45deg);':closed?'background:#7affdf;':''}left:${at}%"></div>`}</div></div>`}
+function pick(x){selected=x;notice='';render()}
+function math(){
+let q=s.Q[s.q],t=s.q%3,k=s.k,eq=q.v+' '+symbols[q.o]+' '+fmt(q.n),opts=t==1?yes:t==0?[q.opts,symbols,null,yes][k]:[null,circles,dirs,yes][k]
+let prompt=t==0?['Which variable represents the unknown?','Which symbol goes after '+q.v+'?','Enter the boundary value.','Does the boundary itself satisfy your inequality?'][k]:t==1?'Does '+fmt(q.values[k])+' satisfy this inequality?':['Tap the endpoint on the number line.','Choose the circle type.','Which way does the ray point?','Is '+fmt(q.test)+' on the solution ray, including any filled endpoint?'][k]
+let progress=k+Number(s.done)
+return `<section class=panel><div class=row><small>${t+1}/3 • ${skills[t]} inequalities</small><span>Check ${k+1} of 4</span></div>${bar(progress,4)}
+${!t?`<h3>${q.statement}</h3><span class=sub>Put the variable on the left.</span><div class=math>${progress?q.v:'□'} ${progress>1?symbols[q.o]:'□'} ${progress>2?fmt(q.n):'□'}</div>`:`<div class=math>${eq}</div>`}
+${t==2?graph(q):t==1?'<div class=actions>'+q.values.map((x,i)=>`<span class="tile ${i==k?'on':''}">${fmt(x)} ${i<progress?'· '+q.a[i]:''}</span>`).join('')+'</div>':''}
+<h3>${prompt}</h3>
+${s.done?'<b>✓ '+fmt(q.a[k])+' · '+(s.miss?'Corrected':'First try +1')+'</b>':`<div class=actions>${opts?opts.map((x,i)=>btn(x,'pick(this.textContent)',(selected===x?'on ':'')+(!t&&k==1?'math':''))).join(''):!t?`<input id=num aria-label="Boundary" style="width:145px;font-size:22px" inputmode=decimal placeholder="Value" onkeydown="if(event.key==='Enter'){event.preventDefault();check()}"><button onclick="let n=$('num');n.value=n.value.startsWith('-')?n.value.slice(1):'-'+n.value;n.focus()">+/−</button>`:''}</div>
+<div role=status class=warn>${notice|| (s.miss?hint(q,t,k):'')}</div>`}
+<div class=actions>${s.done?btn(k<3?'Next check →':t==2?'Enter hangar →':'Next question →','advance()','go'):btn('Check answer','check()','go')}</div></section>`}
+function hint(q,t,k){
+let h=t==0?['Match the unit or quantity in the sentence.','Does the wording allow equality? Which side has the allowed values?','Copy the number with its sign.','Look for the line under the symbol.'][k]:t==1?'Compare the two numbers on a number line. Equality needs ≤ or ≥.':['Find the number printed after the symbol.','A closed circle includes the endpoint.','Smaller values lie to the left.','Check the arrow and the circle.'][k]
+return 'Try again. '+h+(s.miss>1?' The correct choice is '+fmt(q.a[k])+'.':'')}
+function check(){
+if(s.done)return
+let q=s.Q[s.q],a=q.a[s.k],x=selected
+if($('num')){let raw=$('num').value.trim().replace('−','-').replace(',','.')
+x=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)?Number(raw):null}
+if(x==null){notice='Make a selection or enter a number first.';render();return}
+if(x===a){if(!s.miss)s.points[s.q%3]++;s.done=true}else s.miss++
+selected=null;notice='';render()}
+function advance(){if(!s.done)return
+s.done=false;s.miss=0;if(++s.k==4){s.k=0;s.q++;if(s.q%3==0){s.base=s.ratings.slice();return go('hangar')}}go('math')}
+function allocate(i,n){if(n>0&&score()>sum(s.ratings)||n<0&&s.ratings[i]>s.base[i])s.ratings[i]+=n;render()}
+function auto(){while(score()>sum(s.ratings))s.ratings[s.ratings.indexOf(Math.min(...s.ratings))]++;render()}
+// Each entry defines two route sets, their specialty, objective and local effects.
+const sectors=[
+ {focus:[0,2],unit:'links',action:['Climb to orbit','Sync the relay'],paths:[['Coastal ascent','Cloud slalom','Vertical burn'],['Local uplink','Polar uplink','Far-side relay']],rule:'Each pair of ascent links adds a relay link on the second leg.',news:['Ground control hears the first ping','A new relay chain circles the planet'],loot:['a weather signal','a polar aurora','a far-side transmission']},
+ {focus:[1,0],unit:'ore',action:['Thread the rocks','Tow the ore'],paths:[['Outer belt','Basalt tunnel','Split the swarm'],['Light tow','Magnetic tow','Gravity sling']],rule:'Heavy ore adds 2 fuel per unit to the return tow.',news:['First ore reaches the refinery','A rich seam lights up the belt'],loot:['iron dust','cobalt crystals','a platinum vein']},
+ {focus:[3,0],unit:'pods',action:['Supply the ridge','Reach the crater'],paths:[['Ridge drop','Clinic transfer','Cargo convoy'],['Base camp','Crater clinic','Emergency airlift']],rule:'With at least 75 fuel left after the ridge, take 3 extra pods to the crater.',news:['The colony opens its airlock','A full convoy reaches the colony'],loot:['a shelter beacon','a second landing pad','a remote distress call']},
+ {focus:[1,3],unit:'readings',action:['Shelter the probe','Sample the flare'],paths:[['Sunspot shadow','Coronal drift','Plasma shield'],['Outer glow','Flare sweep','Core pass']],rule:'The second flare doubles incoming damage before shields absorb it.',news:['The probe radios home','A plasma loop surrounds the probe'],loot:['a cool sunspot','a magnetic loop','a plasma loop']},
+ {focus:[2,1],unit:'cores',action:['Map the crevasse','Drill the shelf'],paths:[['Glacier rim','Thermal survey','Sonar sweep'],['Surface drill','Deep bore','Ice shelf dive']],rule:'Each first-leg core reveals a fault and removes 3 damage from drilling.',news:['Fresh samples from the glacier','The drill reaches an ancient ice layer'],loot:['blue ice','trapped gas bubbles','a buried brine lake']},
+ {focus:[2,3],unit:'echoes',action:['Trace the signal','Decode the source'],paths:[['Listen in','Pulse radar','Triangulate'],['Short sweep','Wide sweep','Long-range array']],rule:'Find at least 5 echoes on the first leg to double the second signal yield.',news:['A faint signal breaks the silence','The hidden transmitter answers'],loot:['a radio pulse','a drifting antenna','a hidden transmitter']},
+ {focus:[0,1],unit:'charts',action:['Enter the rift','Deploy the beacon'],paths:[['Stable approach','Twin-star orbit','Rift jump'],['Near beacon','Binary beacon','Beyond the rim']],rule:'Each chart from the approach cuts the cost of the final jump by 4 fuel.',news:['A new route appears on the map','Beacon shines beyond the rim'],loot:['a new star route','a binary system','an uncharted world']}
+]
+const milestones=[6,16,32],tints=['#ffbf73','#79bcff','#78f3de','#d8a3ff']
+const abilities=[
+ ['Vector fins','−4 fuel per leg','Afterburner','+2 yield on route 3','Slipstream','+6 XP and −3 fuel per leg'],
+ ['Arc plates','Block 6 hull damage','Deflector','+2 yield on routes 2 and 3','Aegis','+4 XP and block 10 more damage'],
+ ['Scout dish','+1 yield per leg','Deep scan','+2 more on route 2','Star lens','+4 XP and +1 yield per leg'],
+ ['Solar cells','−7 fuel per leg','Recycler','+2 yield if fuel ≥ 60 at entry','Fusion','+4 XP and −10 fuel per leg']
+]
+const tier=i=>milestones.filter(n=>s.ratings[i]>=n).length,sector=()=>sectors[s.m]
+function perks(i){
+ let t=tier(i),a=abilities[i]
+ return '<div class=perk>'+[0,1,2].map(j=>j<t||j==t?`<div class="${j<t?'live':'sub'}">${j<t?'✓':'At '+(50+milestones[j])} ${a[j*2]}<br>${a[2*j+1]}</div>`:'').join('')+'</div>'
+}
+function hangar(){
+ let left=score()-sum(s.ratings)
+ return `<section class="panel hangar"><div class=row><div><small>Ship hangar / ${ships[s.ship]}</small><h2>${left} points left</h2>Route 3 needs ${gateText(gates({fuel:100,hull:100},0)[2])},<br>then ${gateText(gates({fuel:100,hull:100},1)[2])}.</div><div class=preview>${scene(false,true)}</div></div>
+ <div class="grid systems">${systems.map((x,i)=>`<div class=tile style="--accent:${tints[i]}"><div class=row>${x} <strong>${rating(i)}</strong></div><div class=sub>${['Speed & handling','Hull protection','Signal detection','Fuel efficiency'][i]}</div>
+ <div class=actions>${btn('−','allocate('+i+',-1)','',s.ratings[i]==s.base[i])}${btn('+','allocate('+i+',1)','',!left)}</div>${perks(i)}</div>`).join('')}</div>
+ <div class=row><div>${btn('Auto-balance','auto()','',!left)} ${btn('Launch →','launch()','go',!!left)}</div><span class=sub>Fuel and hull refill to 100 each mission.</span></div></section>`
+}
+function launch(){
+ if(s.page!='hangar'||score()!=sum(s.ratings))return
+ s.run={fuel:100,hull:100,events:[],luck:one([0,1]),ratings:s.ratings.slice()}
+ go('route')
+}
+// Requirements are evaluated against pre-flight telemetry. No gate deducts resources.
+function gates(r,j){
+ let i=sector().focus[j],o=(s.m+j)%2?1:3
+ let cap=52+s.m*2+j
+ let data=[
+ [['Energy',rating(3),3,50],['Fuel spent',100-r.fuel,0,32]],
+ [['Sensors',rating(2),1,51],['Hull loss',100-r.hull,2,12]],
+ [['Shields',rating(1),3,53],['Fuel',r.fuel,3,75]],
+ [['Engines',rating(0),1,54],['Hull',r.hull,1,85]],
+ [['Energy',rating(3),3,56],['Fuel spent',100-r.fuel,2,31]],
+ [['Shields',rating(1),1,56],['Hull loss',100-r.hull,0,14]],
+ [['Sensors',rating(2),3,58],['Hull',r.hull,3,90]]
+ ]
+ return [null,data[s.m][j],[systems[i],rating(i),o,cap-(o==1?1:0)]]
+}
+function gateText([name,value,o,n]){
+ return name+' '+symbols[o]+' '+n
+}
+function routes(r=s.run){
+ let j=r.events.length,c=sector(),i=c.focus[j],a=s.ratings,g=gates(r,j),prev=j?r.events[0].units:0
+ let [e,h,b,u]=systems.map((_,k)=>tier(k))
+ return c.paths[j].map((name,z)=>{
+  let gate=g[z],ok=!gate||holds(gate[1],gate[2],gate[3])
+  let req=gate?gateText(gate):'Always open'
+  let rawFuel=[19,33,42][z]+s.m+(j&&s.m==1?2*prev:0)
+  let rawHit=([5,13,21][z]+s.m)*(j&&s.m==3?2:1)
+  let cost=Math.max(6,rawFuel-Math.floor(a[3]*.28+a[0]*.1)-(e==3?7:e?4:0)-(u==3?17:u?7:0)-(j&&s.m==6?4*prev:0))
+  let damage=Math.max(0,rawHit-Math.floor(a[1]*.43+a[0]*.09+a[2]*.06)-(h==3?16:h?6:0)-(j&&s.m==4?3*prev:0))
+  let units=2+z+r.luck+(b==3?2:b?1:0)+(e>=2&&z==2?2:0)+(h>=2&&z>0?2:0)+(b>=2&&z==1?2:0)+(u>=2&&r.fuel>=60?2:0)
+  if(j){
+   if(s.m==0)units+=Math.floor(prev/2)
+   if(s.m==2&&r.fuel>=75)units+=3
+   if(s.m==5&&prev>=5)units*=2
+  }
+  // Reward specialist performance on its own legs, and repeated mastery across the voyage.
+  let spec=Math.floor(a[i]*[.86,.5,.93,.65][i])+(e==3?6:0)+(h==3?4:0)+(b==3?4:0)+(u==3?4:0)
+  let xp=6+z*4+units*2+spec
+  let discovery=c.loot[Math.max(z,j?r.events[0].z:0)]
+  return {name,z,discovery,req,gate,ok:ok&&cost<=r.fuel&&damage<r.hull,cost,damage,units,xp,spec,blocked:rawHit-damage,saved:rawFuel-cost}
+ })
+}
+function recommend(){
+ let r=s.run
+ function value(x){
+  let next={...r,fuel:r.fuel-x.cost,hull:r.hull-x.damage,events:r.events.concat(x)}
+  return x.xp+(next.events.length==2?Math.floor((next.fuel+next.hull)/6):Math.max(...routes(next).filter(y=>y.ok).map(y=>y.xp+Math.floor((next.fuel+next.hull-y.cost-y.damage)/6))))
+ }
+ return routes().filter(x=>x.ok).sort((a,b)=>value(b)-value(a))[0].z
+}
+function route(){
+ let r=s.run,j=r.events.length,c=sector(),opts=routes(),best=r.help?recommend():-1,g=opts[1].gate
+ let forecast=j?'':('Next leg · '+c.paths[1][1]+' needs '+gateText(gates(r,1)[1])+'.')
+ return `<div class="row brief"><div><small>${mission()[0]} / Decision ${j+1} of 2</small><h2>${c.action[j]}</h2></div>${btn(r.help?'Hide guidance':'Suggest a route','s.run.help=!s.run.help;render()')}</div>
+ ${scene()}<div class=tele><b>Fuel ${r.fuel}　Hull ${r.hull}</b><span>${systems.map((x,i)=>x+' '+rating(i)).join('　')}</span></div>
+ <div class=rule>${j?'<b>'+r.events[0].units+' '+c.unit+' secured.</b> ':''}${c.rule} ${g[0].includes(' ')?'<b>'+g[0]+' '+g[1]+'.</b>':''}</div>
+ <div class="grid choices">${opts.map(x=>btn(`<small class="${!r.help||x.ok?'':'warn'}">${!r.help?'Route 0'+(x.z+1):!x.ok?'Locked':x.z==best?'★ Suggested':'Available'}</small><br>${x.name}<span>Gate · ${x.req}</span><span>Cost · ${x.cost} fuel</span><span>Damage · ${x.damage} hull</span><b>${x.units} ${c.unit} · +${x.xp} XP</b>`,'choose('+x.z+')','route',r.help&&!x.ok)).join('')}</div>
+ <div role=status class=${notice?'warn':'sub'}>${notice||forecast||'Gates only check eligibility. Each 6 combined fuel and hull left earn 1 XP.'}</div>`
+}
+function choose(i){
+ if(s.page!='route')return
+ let x=routes()[i]
+ if(!x.ok){
+  let [name,value,o,n]=x.gate
+  notice=holds(value,o,n)?'Insufficient reserves. Try another route.':name+' is '+value+'. '+value+' '+symbols[o]+' '+n+' is false. Try a different route.'
+  render();return
+ }
+ s.run.help=false;s.pending=x;go('flight')
+}
+function finish(){
+ if(s.page!='flight')return
+ let r=s.run,x=s.pending
+ r.fuel-=x.cost;r.hull-=x.damage;r.events.push(x)
+ if(r.events.length==1)return go('route')
+ r.math=score()-sum(s.base);r.reserve=Math.floor((r.fuel+r.hull)/6)
+ r.xp=sum(r.events.map(e=>e.xp))+r.reserve+5*r.math
+ s.xp+=r.xp;s.logs.push(r);go('report')
+}
+function story(r,m){
+ let [a,b]=r.events,c=sectors[m],n=a.units+b.units,z=Math.max(a.z,b.z),discovery=b.discovery
+ let body=[
+  'We linked '+a.units+' channels on ascent. Those links added '+Math.floor(a.units/2)+' to the relay pass.',
+  'The first haul added '+2*a.units+' fuel to the tow before efficiency savings. We brought back '+n+' ore units.',
+  'We dropped '+a.units+' pods on the ridge. '+(100-a.cost>=75?'Our fuel reserve let us carry three extra pods to the crater.':'We reached the crater with a standard load of '+b.units+' pods.'),
+  'The second wave hit twice as hard as normal. We absorbed '+b.blocked+' damage and took '+b.damage+' while recording '+b.units+' readings.',
+  'The first '+a.units+' cores mapped the cracks. The drill returned '+b.units+' more with '+b.damage+' hull damage.',
+  'We caught '+a.units+' echoes on the first sweep. '+(a.units>=5?'A signal lock doubled the return to '+b.units+' echoes.':'We picked up another '+b.units+' on the return.'),
+  'Our '+a.units+' approach charts cut the planned jump cost by '+4*a.units+' before the minimum burn. The beacon is online.'
+ ][m]
+ return {headline:c.news[+(m==3||m==5?z==2:m==6?b.z==2:n>=10)],body,discovery,n}
+}
+function logBody(r,m){
+ let z=story(r,m),c=sectors[m]
+ return `<h2>${z.headline}</h2><p>${z.body}</p>
+ <div class=rule><b>Discovery · ${z.discovery}</b>　${z.n} ${c.unit} total</div>
+ ${r.events.map((e,j)=>`<div class="row logline"><strong>0${j+1}　${e.name}</strong><span>${e.units} ${c.unit} · −${e.cost} fuel · −${e.damage} hull · <b>+${e.xp} XP</b></span></div>`).join('')}
+ <div class=tile>Fuel ${r.fuel} · Hull ${r.hull} · Reserve +${r.reserve} XP<br>Math ${r.math}/12 first tries · +${5*r.math} XP</div>`
+}
+function report(){
+ return `<section class="panel journal"><div class=row><small>Galactic Captain’s Log　/　0${s.m+1}　•　${mission()[0]}</small><b>+${s.run.xp} XP</b></div>
+ ${logBody(s.run,s.m)}<br>${btn(s.m==6?'Reveal explorer rank ✦':'Next mission →',"if(s.m<6)s.m++;go('map')",'go')}</section>`
+}
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+function hardware(){
+ let [e,h,b,u]=systems.map((_,i)=>tier(i))
+ return [-1,1].map(d=>`<g transform="scale(1 ${d})">
+ ${e?`<path d="M-50 23L-82 40H-28L-9 23Z" fill="#d4e4ff"/><path d="M-79 35h39" stroke="#ffbf73" stroke-width="6"/>${repeat(e,i=>`<path d="M-80 ${29+5*i}h-${34+e*12}" stroke="#ffbd69" stroke-width="3"/>`)}`:''}
+ ${h?`<path d="M17 15Q57 12 78 5L89 10Q57 28 19 27Z" fill="#79bcff"/>${repeat(h,i=>`<path d="M${47+10*i} 26l-5 -15" stroke="#c3efff" stroke-width="3"/>`)}`:''}
+ ${u?repeat(u,i=>`<rect x="${-38+15*i}" y="21" width="12" height="26" rx="2" fill="#7e4ada" stroke="#e4bcff" stroke-width="2"/><path d="M${-38+15*i} 34h12" stroke="#e4bcff"/>`):''}
+ </g>`).join('')+(b?`<path d="M-9 -14L-6 -38M-19 -48Q-14 -22 9 -33Z" fill="#86f7df" stroke="#cef8ff" stroke-width="3"/>${repeat(b,i=>`<path d="M${-5+7*i} ${-52-5*i}q10 0 14 11" stroke="#78f3de" fill="none" stroke-width="3"/>`)}`:'')
+}
+function landscape(m,c){
+ const rock='<path d="M-25 2L-12 -22L11 -17L24 8L7 22L-19 15Z" fill="#85615a" stroke="#f8a770"/><path d="M-25 2L6 -3L24 8L7 22L-19 15Z" fill="#423448"/><path d="M-9 -9L7 -4L-7 6Z" fill="#ffb96e"/>'
+ const star='<path d="M0 -22L4 -4L22 0L4 4L0 22L-4 4L-22 0L-4 -4Z" fill="#ffde95"/>'
+ const second=s.run?.events.length===1
+ let ground=[
+ '<circle cx="425" cy="1260" r="1040" fill="url(#world)" stroke="#9cf5ff" stroke-width="9"/><path d="M65 290Q530 45 924 66" stroke="#a2e8ff" fill="none" stroke-dasharray="8 12" stroke-width="2"/>',
+ '<circle cx="830" cy="40" r="140" fill="url(#world)"/>'+repeat(23,i=>`<g transform="translate(${40+i*183%940} ${i%2?10+i*83%65:225+i*41%75}) rotate(${i*15}) scale(${.4+i%5*.36})">${rock}</g>`),
+ '<circle cx="240" cy="44" r="65" fill="url(#world)"/><path d="M0 230L127 176L228 236L336 192L500 228L625 181L790 203L960 162V290H0Z" fill="#424964"/><path d="M0 245Q330 180 960 224V290H0Z" fill="#8790aa"/>'+repeat(9,i=>`<ellipse cx="${26+i*119}" cy="${240+i%3*19}" rx="44" ry="8" fill="#535977" stroke="#bcc0d9"/>`),
+ '<circle cx="976" cy="198" r="219" fill="url(#world)" stroke="#ffac46" stroke-width="12"/>'+repeat(7,i=>`<path d="M860 300Q${300+i*70} ${100-i*65} 922 43" fill="none" stroke="#ff8242" opacity=".48" stroke-width="${2+i}"/>`),
+ '<path d="M0 0H960V34Q470 200 0 15Z" fill="#32edcb" opacity=".18"/>'+repeat(17,i=>`<path d="M${i*64-130} 260l96 -${100+i*43%129} 99 222Z" fill="${i%2?'#356392':'#214367'}" stroke="#96eeff" stroke-width="2"/>`)+'<path d="M0 220L368 200L680 229L960 188V290H0Z" fill="#66bfd6"/><path d="M634 219L586 251L715 265L611 290" stroke="#155184" fill="none" stroke-width="11"/>',
+ repeat(16,i=>`<ellipse cx="${i*67}" cy="${130+Math.sin(i*.68)*124}" rx="220" ry="145" fill="url(#sky)"/>`)+repeat(7,i=>`<g transform="translate(${60+i*144} ${26+i*171%237})">${star}</g>`),
+ '<circle cx="816" cy="78" r="43" fill="url(#world)"/><circle cx="880" cy="148" r="29" fill="url(#world)"/>'+repeat(14,i=>`<ellipse cx="596" cy="146" rx="${52+i*i*2}" ry="${88+i*i*2}" fill="none" stroke="${c}" stroke-width="${1+i%3}" opacity=".54"/>`)
+ ][m]
+ let target=[
+ '<path d="M-62 0H62" stroke="#cdecff" stroke-width="5"/>'+[-61,19].map(x=>`<rect x="${x}" y="-18" width="42" height="36" fill="#365bbc" stroke="#9eeeff" stroke-width="3"/><path d="M${x+21} -18v36M${x} 0h42" stroke="#b0ccff"/>`).join('')+'<rect x="-13" y="-23" width="26" height="46" rx="5" fill="#fff"/><path d="M0 -23v-19" stroke="#fff" stroke-width="4"/>',
+ '<g transform="scale(2.1)">'+rock+'</g>',
+ '<path d="M-63 4A63 63 0 0 1 63 4Z" fill="#acdeed" stroke="#fff" stroke-width="3"/><rect x="-78" y="4" width="156" height="22" fill="#344461"/><path d="M0 -50V-9M-20 -30H20" stroke="#f36c60" stroke-width="10"/>',
+ '<path d="M0 -50V50M-25 -30L0 0L-25 30Z" fill="#fdf6bc" stroke="white" stroke-width="5"/><rect x="-6" y="-18" width="35" height="36" rx="4" fill="#ffbd61"/>',
+ '<path d="M-42 9L-50 -45L-25 -20L0 -89L17 -24L44 -46L36 9Z" fill="#9deeff" stroke="white" stroke-width="3"/><path d="M0 -89L2 9H-24Z" fill="#418cd4"/>',
+ '<path d="M0 -44L28 0L0 44L-28 0Z" stroke="#f3c5ff" stroke-width="5" fill="#362255"/><circle r="12" fill="#d5b4ff"/>',
+ '<path d="M0 -48V48M-30 38H30M-18 48H18" stroke="#fff0c2" stroke-width="6"/><circle cy="-30" r="13" fill="#fb89b3"/>'
+ ][m]
+ let markers=second?'<g transform="translate(78 38)"><circle r="16" fill="#173650" stroke="#80ffe9"/><path d="M-7 0l4 5 10 -11" fill="none" stroke="#80ffe9" stroke-width="3"/><text x="26" y="6" fill="white" font-size="18" font-weight="bold">01 COMPLETE</text></g>':''
+ return `${ground}${markers}<g id=object transform="translate(${[700,715,654,617,606,694,605][m]} ${[72,137,202,150,218,140,145][m]})">${target}<circle id=lock r="67" stroke="#8ffff0" stroke-dasharray="17 6" stroke-width="4" opacity="0" fill="none"/></g>
+ <g id=fx>${repeat(s.page=="flight"?s.pending.units:1,i=>`<g id="fx${i}" opacity="0">${[
+ '<circle r="25" fill="none" stroke="#99faff" stroke-width="4"/>',
+ '<path d="M0 -12L10 0L0 12L-10 0Z" fill="#ffc471" stroke="white"/>',
+ '<rect x="-14" y="-12" width="28" height="24" rx="3" fill="#fff"/><path d="M-8 0H8M0 -8V8" stroke="#fa6b57" stroke-width="5"/>',
+ '<path d="M-30 -124Q26 0 -30 120" fill="none" stroke="#ffb959" stroke-width="8"/>',
+ '<rect x="-6" y="-14" width="12" height="28" fill="#baffff" stroke="white" stroke-width="2"/>',
+ '<circle r="28" fill="none" stroke="#efbefb" stroke-width="3"/>',star][m]}</g>`)}</g><line id=link stroke="#76fff2" stroke-dasharray="7 5" stroke-width="3" opacity="0"/>`
+}
+function fly(){
+ const x=s.pending,m=s.m,slow=matchMedia('(prefers-reduced-motion: reduce)').matches,start=performance.now(),duration=slow?3200:12600-Math.min(2400,s.ratings[0]*80)
+ const clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,t)=>a+(b-a)*t
+ const tx=[700,715,654,617,606,694,605][m],ty=[72,137,202,150,218,140,145][m]
+ const leg=s.run.events.length,travel=['Ascending','Dodging debris','Approaching colony','Escorting probe','Crossing the shelf','Tracking a pulse','Entering the rift'][m]
+ function tick(now){
+  let p=clamp((now-start)/duration),t=slow?.58:p,k=clamp(t/.45),phase=clamp((t-.38)/.5),leave=clamp((t-.88)/.12)
+  let X=m==2?mix(100,tx-70,k):mix(140,tx-198,k),Y=[218-129*k,145+Math.sin(k*Math.PI*3)*64,85,150,92,140+Math.sin(k*6.28)*45,145][m]+(1-k)*(x.z-1)*35
+  X+=leave*65;Y-=leave*34
+  let angle=m==0?-19*(1-k):m==1?17*Math.cos(k*Math.PI*3)*(1-k):0
+  $('craft').setAttribute('transform',`translate(${X} ${Y}) rotate(${angle}) scale(.81)`)
+  $('stars').setAttribute('transform','translate('+(-t*55)+' 0)')
+  $('bubble').style.opacity=m==3||t>.19&&t<.37?(x.blocked>0?.98:.48):0
+  $('beam').style.opacity=t>.38&&t<.88&&[0,1,4,5].includes(m)?.27:0
+  $('lock').style.opacity=t>=.83||slow?1:0
+  let link=$('link')
+  for(let [a,v] of Object.entries({x1:X+56,y1:Y,x2:tx,y2:ty,opacity:phase>0&&phase<1&&[0,4,5,6].includes(m)?.88:0}))link.setAttribute(a,v)
+  let count=x.units
+  for(let i=0;i<count;i++){
+   let f=$('fx'+i),u=clamp((phase-i*.68/count)/.32),vx=mix(tx,X+53,u),vy=mix(ty,Y,u),sc=1
+   if(m==0||m==5||m==6){vx=tx;vy=ty;sc=.3+u*(m==6?3:5)}
+   if(m==6){vx+=u*130*Math.cos(i*2.4);vy+=u*120*Math.sin(i*2.4);sc=.8}
+   if(m==5&&leg==1)sc=4.8-u*4.4
+   if(m==1&&leg==1){vx=mix(660,X-60,u);vy=mix(160,Y+45,u)}
+   if(m==2){vx=mix(X,tx,u)+(i%3-1)*34;vy=mix(Y+25,ty-30,u*u)}
+   if(m==3){vx=mix(890,X+84,u);vy=145}
+   if(m==1||m==4)vy-=Math.sin(u*Math.PI)*42
+   f.setAttribute('transform',`translate(${vx} ${vy}) scale(${sc})`)
+   f.style.opacity=u>0&&u<1?1-u*.4:0
+  }
+  let tally=Math.min(count,Math.max(0,Math.floor(((p-.38)/.5-.32)*count/.68)+1))
+  $('status').textContent=p<.19?travel+' · '+x.cost+' fuel':p<.38?'Shield check · '+x.damage+' hull damage':p<.88?sector().action[leg]+' · '+tally+' / '+x.units+' '+sector().unit:'Found '+x.discovery+' · +'+x.xp+' XP'
+  $('meter').style.width=p*100+'%'
+  if(p<1)frame=requestAnimationFrame(tick);else finish()
+ }
+ frame=requestAnimationFrame(tick)
+}
+
+function scene(intro=false,preview=false){
+let m=mission(),c=m[2],paint=colors[s.ship],stars=Array.from({length:155},(_,i)=>`<circle cx="${i*719%960}" cy="${i*i*83%293}" r="${i%7==0?1.65:.75}" opacity="${.35+i%5*.15}" fill="white"/>`).join('')
+return `<div class=hero><svg viewBox="${preview?'244 47 470 196':'0 0 960 290'}" aria-label="Ship approaching ${m[0]}">
+<defs><radialGradient id=sky><stop stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="#070d24" stop-opacity="0"/></radialGradient>
+<radialGradient id=world cx=".22" cy=".22" r=".77"><stop stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset=".8" stop-color="#1d2144"/><stop offset="1" stop-color="#080b23"/></radialGradient>
+<linearGradient id=jet><stop stop-color="${paint}" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient><clipPath id=disc><circle r="155"/></clipPath></defs>
+<ellipse cx="700" cy="130" rx="630" ry="240" fill="url(#sky)" transform="rotate(-14 700 130)"/><g id=stars>${stars}</g>
+${intro?'<circle cx="872" cy="210" r="160" fill="url(#world)"/><ellipse cx="872" cy="210" rx="254" ry="40" fill="none" transform="rotate(-25 872 210)" stroke="#7dbaff" stroke-width="8" opacity=".65"/>':preview?'':landscape(s.m,c)}
+<g id=craft transform="translate(${intro?628:preview?480:180} 148) scale(${intro?1.42:preview?1.38:1})">
+<path id=beam d="M50 0L330 -110V110Z" fill="${paint}" opacity="0"/>
+<ellipse id=bubble rx="107" ry="70" fill="${paint}" fill-opacity=".14" stroke="${paint}" stroke-width="4" opacity="0"/>
+<path d="M-56 -10L-210 0L-56 10Z" fill="url(#jet)"/>
+<path d="M30 0L-58 -55L-43 -12V12L-58 55Z" fill="${paint}" stroke="#fff" stroke-width="2"/>
+<path d="M-70 -17L13 -19L87 0L13 19L-70 17L-58 0Z" fill="#e6edff"/>
+<path d="M-58 0H87L13 19L-70 17Z" fill="#7183ac"/>
+<path d="M6 -13Q26 -16 50 -3H0Z" fill="#103048" stroke="${paint}" stroke-width="3"/>
+<path d="M-74 -22H-28L-14 -9H-74ZM-74 22H-28L-14 9H-74Z" fill="#334263" stroke="${paint}" stroke-width="4"/>
+<path d="M-60 0H-15" stroke="${paint}" stroke-width="5"/>${hardware()}</g></svg>
+${intro?'<div class=intro><small>Expedition 01 • Deep space</small><h1>Inequality<br><b>Frontier</b></h1>Interpret. Upgrade. Explore.</div>':''}</div>`}
+
+function render(){
+cancelAnimationFrame(frame);save()
+let page=s.page
+$('app').innerHTML=`<header><span>✦　INEQUALITY FRONTIER</span>${page=='start'?'<small>V1.1</small>':`<span>${ships[s.ship]} · ${s.m+1}/7</span><b>${score()} / 84 ◆</b>${['map','flight','report'].includes(page)?'':btn(view?'Resume':'Map','view=!view;render()')}`}</header>
+${view||page=='map'?dashboard():page=='start'?scene(true)+`<section class=panel><small>01 / Choose your ship</small><h2>Ready, Commander?</h2>Seven missions. Three challenges each. Earn one upgrade point per correct first try. Take all the time you need.
+<div class=grid>${ships.map((x,i)=>btn('<span style="color:'+colors[i]+'">◆</span> '+x,'s.ship='+i+';render()',s.ship==i?'on':'')).join('')}</div>${btn('Begin expedition →',"go('map')",'go')}</section>`:page=='math'?math():page=='hangar'?hangar():page=='route'?route():page=='flight'?scene()+'<section class=panel><small>'+mission()[0]+' / '+ships[s.ship]+'</small><h2>'+s.pending.name+'</h2><div id=status></div><div class=bar><i id=meter></i></div></section>':report()}
+<footer class=row>${local?'Autosaved in this browser':'Storage unavailable • Keep this tab open'}${page=='start'||page=='flight'?'':reset?btn('Erase expedition','s=fresh();go("start")'.replace(/"/g,"'"))+btn('Cancel','reset=false;render()'):btn('Restart','reset=true;render()')}</footer>`
+if(page=='flight')fly()}
+render()
+</script></html>
